@@ -1,0 +1,1321 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Тренажёр умножения</title>
+<meta name="claude:search" content="Детский тренажёр по математике с главным меню из трёх разделов: таблица умножения, уравнения с x и арифметика на сложение и вычитание. Ребёнок решает примеры на экранной клавиатуре, получает оценку и видит историю результатов. Оформлен как тетрадь в клетку.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@400;600;700;800&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: one notebook page on graph paper; settings and play screen on top, history by number below. */
+:root {
+  --paper: #F5F7FB;
+  --grid: #DFE6F1;
+  --surface: #FFFFFF;
+  --ink: #1B2550;
+  --muted: #5D6787;
+  --line: #CFD8E7;
+  --pen: #2747D6;
+  --pen-soft: #E4EAFF;
+  --hl: #FFE16B;
+  --hl-ink: #3A2F00;
+  --good: #1D8F55;
+  --warn: #B87A00;
+  --bad: #D3313A;
+  --margin: #F0A6AA;
+  --good-soft: #DDF1E6;
+  --bad-soft: #FBE1E2;
+  --shadow: 0 1px 0 rgba(27, 37, 80, .06), 0 6px 20px -12px rgba(27, 37, 80, .25);
+  --f-display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --f-body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --f-pen: "Caveat", "Segoe Print", "Comic Sans MS", cursive;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0F1420; --grid: #182033; --surface: #151C2C; --ink: #E6EBFA; --muted: #97A1BF;
+    --line: #2A3450; --pen: #8EA4FF; --pen-soft: #222E52; --hl: #E9C64A; --hl-ink: #241C00;
+    --good: #4FCB8C; --warn: #F0B947; --bad: #FF6C72; --margin: #6A2E37;
+    --good-soft: #1A3A2E; --bad-soft: #3D1F26;
+    --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 8px 24px -14px rgba(0, 0, 0, .7);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0F1420; --grid: #182033; --surface: #151C2C; --ink: #E6EBFA; --muted: #97A1BF;
+  --line: #2A3450; --pen: #8EA4FF; --pen-soft: #222E52; --hl: #E9C64A; --hl-ink: #241C00;
+  --good: #4FCB8C; --warn: #F0B947; --bad: #FF6C72; --margin: #6A2E37;
+    --good-soft: #1A3A2E; --bad-soft: #3D1F26;
+  --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 8px 24px -14px rgba(0, 0, 0, .7);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font: 16px/1.5 var(--f-body);
+  padding: 0 16px;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
+.vh { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+
+.wrap {
+  max-width: 880px; margin: 0 auto; padding-block: 28px 64px;
+  display: flex; flex-direction: column; gap: 22px; position: relative;
+}
+@media (min-width: 960px) {
+  .wrap::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: -28px;
+    width: 2px; background: var(--margin);
+  }
+}
+
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; }
+h1 {
+  font: 700 clamp(26px, 5vw, 38px)/1.1 var(--f-display); margin: 0;
+  letter-spacing: -.01em; text-wrap: balance;
+}
+h1 .x { color: var(--pen); }
+.lead { margin: 0; color: var(--muted); }
+
+.panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: var(--shadow); padding: clamp(18px, 4vw, 30px);
+  display: flex; flex-direction: column; gap: 22px;
+}
+.label {
+  font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); margin: 0 0 10px;
+}
+.label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.linkbtn {
+  background: none; border: 0; padding: 2px 4px; color: var(--pen); font-weight: 700; font-size: 14px;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+}
+
+/* number chips */
+.nums { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 560px) { .nums { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.chip {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 2px;
+  height: 64px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface);
+  cursor: pointer; user-select: none; transition: background .15s, border-color .15s, transform .1s;
+}
+.chip:hover { border-color: var(--pen); }
+.chip:active { transform: scale(.97); }
+.chip .cx { font: 500 16px var(--f-display); color: var(--muted); }
+.chip .cn { font: 700 26px var(--f-display); }
+.chip.on { background: var(--hl); border-color: var(--hl); color: var(--hl-ink); }
+.chip.on .cx { color: var(--hl-ink); opacity: .7; }
+.chip:has(input:focus-visible) { outline: 3px solid var(--pen); outline-offset: 2px; }
+
+/* segmented controls */
+.modes { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: flex-start; }
+.seg { display: inline-flex; border: 2px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; background: var(--paper); }
+.seg label {
+  padding: 8px 14px; border-radius: 7px; cursor: pointer; font-weight: 700; white-space: nowrap;
+  color: var(--muted); transition: background .15s, color .15s;
+}
+.seg label:hover { color: var(--ink); }
+.seg label.on { background: var(--pen); color: var(--surface); }
+.seg label:has(input:focus-visible) { outline: 3px solid var(--pen); outline-offset: 2px; }
+.seg.small label { padding: 7px 12px; font-variant-numeric: tabular-nums; }
+
+.start-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.btn {
+  border: 0; border-radius: 12px; padding: 14px 26px; font-weight: 800; font-size: 17px;
+  background: var(--pen); color: var(--surface); box-shadow: 0 3px 0 var(--ink); box-shadow: 0 3px 0 color-mix(in srgb, var(--pen) 60%, var(--ink));
+  transition: transform .08s, box-shadow .08s, opacity .15s;
+}
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--pen) 60%, var(--ink)); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--pen); box-shadow: inset 0 0 0 2px var(--pen); }
+.btn.big { font-size: 19px; padding: 16px 34px; }
+.hint { margin: 0; color: var(--muted); font-size: 15px; }
+.hint.warn { color: var(--bad); font-weight: 700; }
+
+/* play */
+.playbar { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+.clock { font: 700 28px var(--f-display); font-variant-numeric: tabular-nums; }
+.meta { color: var(--muted); font-weight: 700; }
+.score { display: flex; gap: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.score .g { color: var(--good); }
+.score .b { color: var(--bad); }
+.track { height: 8px; border-radius: 99px; background: var(--paper); border: 1px solid var(--line); overflow: hidden; }
+.track > div { height: 100%; width: 0; background: var(--pen); border-radius: 99px; transition: width .25s linear; }
+
+.qbox {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  gap: .25em .35em; padding: 26px 8px 12px; border-radius: 14px;
+  font: 700 clamp(46px, 13vw, 96px)/1 var(--f-display); font-variant-numeric: tabular-nums;
+  transition: background .2s;
+}
+.qbox .op { color: var(--muted); font-weight: 500; }
+.qbox.pop { animation: pop .25s ease-out; }
+.qbox.ok { background: var(--good-soft); background: color-mix(in srgb, var(--good) 14%, transparent); }
+.qbox.bad { background: var(--bad-soft); background: color-mix(in srgb, var(--bad) 12%, transparent); animation: shake .35s; }
+@keyframes pop { from { transform: scale(.94); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.answer {
+  width: 3.1ch; text-align: center; font: inherit; color: var(--pen);
+  background: transparent; border: 0; border-bottom: 4px solid var(--pen); border-radius: 0; padding: 0 0 4px;
+  caret-color: var(--pen);
+}
+.answer:focus { outline: none; border-bottom-color: var(--hl); }
+.answer::placeholder { color: var(--line); }
+.qbox.bad .answer { color: var(--bad); border-bottom-color: var(--bad); text-decoration: line-through; text-decoration-thickness: 4px; }
+.qbox.ok .answer { color: var(--good); border-bottom-color: var(--good); }
+.feedback { min-height: 32px; text-align: center; font-weight: 800; font-size: 20px; margin-top: -8px; }
+.feedback.ok { color: var(--good); }
+.feedback.bad { color: var(--bad); }
+.feedback b { font-family: var(--f-display); }
+
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 330px; margin: 0 auto; }
+.keypad button {
+  height: 58px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface);
+  font: 700 22px var(--f-display); transition: transform .06s, background .1s;
+}
+.keypad button:hover { border-color: var(--pen); }
+.keypad button:active { transform: scale(.96); background: var(--pen-soft); }
+.keypad .ok { background: var(--pen); color: var(--surface); border-color: var(--pen); font-family: var(--f-body); font-weight: 800; }
+.keypad .del { font-family: var(--f-body); }
+.play-foot { display: flex; justify-content: center; }
+
+/* result */
+.res-top { display: flex; align-items: center; gap: 20px 26px; flex-wrap: wrap; }
+.mark {
+  font: 700 66px/1 var(--f-pen); color: var(--bad); letter-spacing: -.04em;
+  width: 92px; height: 92px; border: 3px solid var(--bad); border-radius: 50% 46% 52% 48%;
+  display: grid; place-items: center; transform: rotate(-7deg); flex: none; padding-bottom: 6px;
+}
+.res-top h2 { font: 700 clamp(22px, 4vw, 30px)/1.15 var(--f-display); margin: 0 0 6px; text-wrap: balance; }
+.res-top p { margin: 0; color: var(--muted); font-weight: 600; }
+.res-top > div { min-width: 0; flex: 1 1 240px; }
+.res-top > .mark { flex: none; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 560px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stat { border-top: 2px solid var(--line); padding-top: 8px; }
+.stat b { display: block; font: 700 24px var(--f-display); font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 14px; font-weight: 600; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+@media (max-width: 640px) { .cols { grid-template-columns: 1fr; } }
+.cols > div { min-width: 0; }
+table.by { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.by th { text-align: left; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 800; padding: 0 6px 6px 0; }
+table.by td { padding: 7px 6px 7px 0; border-top: 1px solid var(--line); font-weight: 700; }
+table.by td:first-child { font-family: var(--f-display); }
+.mist { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.mist li {
+  padding: 6px 10px; border-radius: 8px; background: var(--bad-soft); background: color-mix(in srgb, var(--bad) 10%, var(--surface));
+  border: 1px solid var(--bad); border: 1px solid color-mix(in srgb, var(--bad) 35%, var(--surface)); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.mist s { color: var(--bad); }
+.none { color: var(--muted); margin: 0; }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* history */
+.hhead { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; }
+h2.sec { font: 700 22px/1.2 var(--f-display); margin: 0; }
+.sync { color: var(--muted); font-size: 14px; }
+.dgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 640px) { .dgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dcard {
+  text-align: left; border: 2px solid var(--line); border-radius: 12px; background: var(--surface);
+  padding: 12px 12px 8px; display: flex; flex-direction: column; gap: 2px; min-width: 0;
+  transition: border-color .15s, transform .1s;
+}
+.dcard:hover { border-color: var(--pen); }
+.dcard.sel { border-color: var(--pen); background: var(--pen-soft); }
+.dc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.dc-n { font: 700 24px var(--f-display); }
+.dc-n small { font-size: 15px; color: var(--muted); font-weight: 500; }
+.dc-acc { font: 700 20px var(--f-display); font-variant-numeric: tabular-nums; }
+.dc-meta { color: var(--muted); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dcard.empty .dc-acc { color: var(--line); }
+.spark { display: block; width: 100%; height: auto; margin-top: 4px; }
+.spark-empty { height: 34px; margin-top: 4px; border-bottom: 1px dashed var(--line); }
+.c-good { color: var(--good); } .c-warn { color: var(--warn); } .c-bad { color: var(--bad); }
+
+.detail { border-top: 2px dashed var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+.detail h3 { font: 700 19px var(--f-display); margin: 0; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 520px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fact {
+  border-radius: 10px; padding: 9px 10px; min-width: 0;
+  --mix: color-mix(in srgb, var(--good) var(--p), var(--bad));
+  background: var(--surface); background: color-mix(in srgb, var(--mix) 16%, var(--surface));
+  border: 2px solid var(--line); border: 2px solid color-mix(in srgb, var(--mix) 55%, var(--surface));
+}
+.fact.nodata { background: var(--surface); border: 2px dashed var(--line); }
+.fact .fq { font: 700 16px var(--f-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fact .fq span { color: var(--muted); font-weight: 500; }
+.fact .fs { font-size: 13px; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.legend { margin: 0; font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 70px; height: 10px; border-radius: 99px; background: linear-gradient(90deg, var(--bad), var(--warn), var(--good)); }
+
+h3.sub { font: 700 16px var(--f-display); margin: 4px 0 0; }
+.slist { list-style: none; margin: 0; padding: 0; }
+.slist li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 14px;
+  padding: 10px 0; border-top: 1px solid var(--line);
+}
+.slist li:first-child { border-top: 0; }
+.s-date { font-weight: 800; }
+.s-what { display: block; color: var(--muted); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.s-res { font: 700 16px var(--f-display); font-variant-numeric: tabular-nums; text-align: right; }
+.s-res small { display: block; font: 700 12px var(--f-body); color: var(--muted); }
+.mark.sm { width: 36px; height: 36px; font-size: 30px; border-width: 2px; padding-bottom: 3px; }
+.empty-note { margin: 0; color: var(--muted); padding: 6px 0; }
+.danger { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; color: var(--muted); font-size: 14px; }
+.danger .linkbtn { color: var(--muted); }
+.danger .yes { color: var(--bad); }
+
+/* equations */
+.eq-intro { margin: 0; color: var(--muted); max-width: 62ch; }
+.xv { color: var(--pen); font-style: italic; }
+.eqs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+@media (max-width: 640px) { .eqs { grid-template-columns: 1fr; } }
+.eq {
+  display: grid; grid-template-columns: 2.2ch minmax(0, 1fr) auto; align-items: center;
+  gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); min-width: 0;
+}
+.eq-n { color: var(--muted); font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
+.eq-t { font: 700 clamp(16px, 4.4vw, 19px) var(--f-display); font-variant-numeric: tabular-nums; white-space: nowrap; overflow-x: auto; min-width: 0; }
+.eq-a { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--muted); font-family: var(--f-display); font-size: 15px; }
+.eq-a input {
+  width: 3.4em; padding: 4px 2px; text-align: center; border: 0; border-bottom: 2px solid var(--line);
+  border-radius: 0; background: transparent; font: 700 18px var(--f-display); color: var(--pen);
+}
+.eq-a input:focus { outline: none; border-bottom-color: var(--pen); }
+.eq-a input:read-only { cursor: default; }
+.eq.bad { background: var(--bad-soft); box-shadow: -8px 0 0 var(--bad-soft), 8px 0 0 var(--bad-soft); }
+.eq.bad .eq-n { color: var(--bad); }
+.eq.bad .eq-a input { color: var(--bad); border-bottom-color: var(--bad); }
+.eq-sum { margin: 0; font-weight: 800; font-size: 17px; }
+.eq-code { margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--pen-soft); font-weight: 600; }
+.eq-code b { font: 700 19px var(--f-display); letter-spacing: .1em; color: var(--pen); user-select: all; }
+.eq-check { border-top: 2px dashed var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 12px; }
+.eq-check .label { margin: 0; }
+.eq-check-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.eq-check-row input {
+  flex: 1 1 180px; min-width: 0; padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px;
+  background: var(--surface); font: 700 18px var(--f-display); letter-spacing: .1em; text-transform: uppercase;
+}
+.eq-check-row input::placeholder { letter-spacing: normal; text-transform: none; font: 600 16px var(--f-body); color: var(--muted); }
+.eq-check-row input:focus { outline: none; border-color: var(--pen); }
+.eq-key { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 560px) { .eq-key { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.eq-key li { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); min-width: 0; font-variant-numeric: tabular-nums; }
+.eq-key li small { display: block; color: var(--muted); font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eq-key li b { font: 700 17px var(--f-display); }
+
+/* main menu */
+header { flex-direction: column; align-items: flex-start; gap: 2px; }
+.back { background: none; border: 0; padding: 0 2px; min-height: 44px; color: var(--pen); font-weight: 800; font-size: 16px; }
+.menu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.tile {
+  text-align: left; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 200px;
+  padding: 22px 20px 20px; border: 2px solid var(--line); border-radius: 16px; background: var(--surface);
+  box-shadow: var(--shadow); transition: border-color .15s, transform .1s;
+}
+.tile:hover { border-color: var(--pen); }
+.tile:active { transform: scale(.98); }
+.tile-g { font: 700 56px/1 var(--f-display); color: var(--pen); letter-spacing: -.02em; margin-bottom: auto; padding-bottom: 18px; white-space: nowrap; }
+.tile-g i { font-style: italic; }
+.tile-n { font: 700 20px/1.2 var(--f-display); }
+.tile-s { color: var(--muted); font-size: 15px; font-weight: 700; }
+@media (max-width: 680px) {
+  .menu { grid-template-columns: 1fr; }
+  .tile { min-height: 0; display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 14px; align-items: center; }
+  .tile-g { grid-row: span 2; font-size: 32px; padding: 0; margin: 0; text-align: center; }
+}
+.seg { flex-wrap: wrap; }
+.agrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 520px) { .agrid { grid-template-columns: 1fr; } }
+.agrid .dc-n { font-size: 17px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <button type="button" class="back" id="backBtn" hidden>← Меню</button>
+    <h1 id="title">Тренажёр</h1>
+  </header>
+
+  <nav class="menu" id="menu" aria-label="Разделы">
+    <button type="button" class="tile" data-go="mult"><span class="tile-g">×</span><span class="tile-n">Таблица умножения</span><span class="tile-s" id="stMult"></span></button>
+    <button type="button" class="tile" data-go="eq"><span class="tile-g"><i>x</i>=?</span><span class="tile-n">Уравнения</span><span class="tile-s" id="stEq"></span></button>
+    <button type="button" class="tile" data-go="arith"><span class="tile-g">+−</span><span class="tile-n">Арифметика</span><span class="tile-s" id="stArith"></span></button>
+  </nav>
+
+  <section class="panel" id="setup" hidden aria-label="Настройки тренировки">
+    <div>
+      <div class="label-row">
+        <p class="label">Умножение на</p>
+        <span>
+          <button type="button" class="linkbtn" id="selAll">все</button>
+          <button type="button" class="linkbtn" id="selNone">снять</button>
+        </span>
+      </div>
+      <div class="nums" id="nums"></div>
+    </div>
+
+    <div>
+      <p class="label">Режим</p>
+      <div class="modes">
+        <div class="seg" role="radiogroup" aria-label="Режим">
+          <label><input class="vh" type="radio" name="mode" id="mode-count" value="count">По количеству</label>
+          <label><input class="vh" type="radio" name="mode" id="mode-time" value="time">На время</label>
+        </div>
+        <div class="seg small" role="radiogroup" aria-label="Сколько примеров" id="optCount"></div>
+        <div class="seg small" role="radiogroup" aria-label="Сколько минут" id="optTime" hidden></div>
+      </div>
+    </div>
+
+    <div class="start-row">
+      <button type="button" class="btn big" id="startBtn">Начать</button>
+      <p class="hint" id="startHint"></p>
+    </div>
+  </section>
+
+  <section class="panel" id="arithSetup" hidden aria-label="Настройки арифметики">
+    <div>
+      <p class="label">Действие</p>
+      <div class="seg" role="radiogroup" aria-label="Действие" id="optOp"></div>
+    </div>
+    <div>
+      <p class="label">Числа</p>
+      <div class="seg small" role="radiogroup" aria-label="Числа" id="optRange"></div>
+    </div>
+    <div>
+      <p class="label">Режим</p>
+      <div class="modes">
+        <div class="seg" role="radiogroup" aria-label="Режим">
+          <label><input class="vh" type="radio" name="amode" id="amode-count" value="count">По количеству</label>
+          <label><input class="vh" type="radio" name="amode" id="amode-time" value="time">На время</label>
+        </div>
+        <div class="seg small" role="radiogroup" aria-label="Сколько примеров" id="aoptCount"></div>
+        <div class="seg small" role="radiogroup" aria-label="Сколько минут" id="aoptTime" hidden></div>
+      </div>
+    </div>
+    <div class="start-row">
+      <button type="button" class="btn big" id="arithStart">Начать</button>
+      <p class="hint" id="arithHint"></p>
+    </div>
+  </section>
+
+  <section class="panel" id="play" hidden aria-label="Тренировка">
+    <div class="playbar">
+      <div>
+        <div class="clock" id="clock">0:00</div>
+        <div class="meta" id="meta"></div>
+      </div>
+      <div class="score" aria-live="polite"><span class="g" id="sGood">✓ 0</span><span class="b" id="sBad">✗ 0</span></div>
+    </div>
+    <div class="track"><div id="bar"></div></div>
+
+    <form id="ansForm" autocomplete="off">
+      <div class="qbox" id="qbox">
+        <span id="qx">7</span><span class="op" id="qop">×</span><span id="qy">8</span><span class="op">=</span>
+        <input class="answer" id="answer" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="?" aria-label="Ответ">
+      </div>
+      <div class="feedback" id="feedback" aria-live="assertive"></div>
+    </form>
+
+    <div class="keypad" id="keypad">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <button type="button" data-k="del" class="del" aria-label="Стереть">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="ok" class="ok">Ответ</button>
+    </div>
+    <div class="play-foot"><button type="button" class="btn ghost" id="stopBtn">Закончить</button></div>
+  </section>
+
+  <section class="panel" id="result" hidden aria-label="Результат"></section>
+
+  <section class="panel" id="eqPanel" hidden aria-label="Уравнения">
+    <div class="start-row">
+      <button type="button" class="btn" id="eqGen">Создать лист</button>
+      <p class="hint" id="eqWait"></p>
+    </div>
+    <div id="eqSheet" hidden>
+      <div class="label-row">
+        <p class="label" id="eqTitle">Лист</p>
+      </div>
+      <ol class="eqs" id="eqList"></ol>
+      <p class="eq-sum" id="eqSum" hidden></p>
+    </div>
+    <form class="eq-check" id="eqCheck" autocomplete="off">
+      <p class="label">По коду</p>
+      <div class="eq-check-row">
+        <input id="eqCodeIn" type="password" inputmode="numeric" maxlength="12" placeholder="Код" aria-label="Код">
+        <button type="submit" class="btn ghost" id="eqCheckBtn">Проверить</button>
+        <button type="button" class="btn ghost" id="eqNewBtn">Новый лист</button>
+      </div>
+      <p class="hint" id="eqMsg" hidden></p>
+    </form>
+  </section>
+
+  <section class="panel" id="history" hidden aria-label="История">
+    <div class="hhead">
+      <h2 class="sec">История по числам</h2>
+      <span class="sync" id="syncNote"></span>
+    </div>
+    <div class="dgrid" id="dgrid"></div>
+    <div class="detail" id="detail" hidden></div>
+    <div>
+      <h3 class="sub">Последние тренировки</h3>
+      <ul class="slist" id="sessions"></ul>
+    </div>
+    <div class="danger">
+      <button type="button" class="linkbtn" id="clearBtn">Очистить историю</button>
+      <span id="confirmBox" hidden>Удалить все результаты без возможности восстановить?
+        <button type="button" class="linkbtn yes" id="clearYes">Удалить</button>
+        <button type="button" class="linkbtn" id="clearNo">Отмена</button>
+      </span>
+    </div>
+  </section>
+
+  <section class="panel" id="arithHistory" hidden aria-label="История арифметики">
+    <div class="hhead">
+      <h2 class="sec">История</h2>
+      <span class="sync" id="arithSync"></span>
+    </div>
+    <div class="agrid" id="arithCards"></div>
+    <div>
+      <h3 class="sub">Последние тренировки</h3>
+      <ul class="slist" id="arithList"></ul>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  const NUMS = [2, 3, 4, 5, 6, 7, 8, 9];
+  const COUNTS = [10, 20, 30, 50];
+  const TIMES = [1, 2, 3, 5];
+  const MAX_SESSIONS = 300;
+  const LS_DATA = 'mult-trainer-data-v1';
+  const LS_SET = 'mult-trainer-settings-v1';
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- formatting ----------
+  const fmt = (x, d = 1) => x.toLocaleString('ru-RU', { maximumFractionDigits: d });
+  function plural(n, f) {
+    const a = Math.abs(n) % 100, b = a % 10;
+    if (a > 10 && a < 20) return f[2];
+    if (b > 1 && b < 5) return f[1];
+    if (b === 1) return f[0];
+    return f[2];
+  }
+  const EX = ['пример', 'примера', 'примеров'];
+  const MIN = ['минута', 'минуты', 'минут'];
+  function clock(ms, up) {
+    const s = Math.max(0, up ? Math.ceil(ms / 1000) : Math.floor(ms / 1000));
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+  function dur(ms) {
+    const s = Math.round(ms / 1000), m = Math.floor(s / 60), r = s % 60;
+    return m ? m + ' мин' + (r ? ' ' + r + ' с' : '') : r + ' с';
+  }
+  const dtf = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const grade = (acc) => Math.max(1, Math.min(10, Math.round(acc * 10)));
+  const gradeText = (g) => g >= 9 ? 'Отлично!' : g >= 7 ? 'Хорошо!' : g >= 5 ? 'Неплохо, но стоит потренироваться' : 'Повтори и попробуй ещё раз';
+  const accClass = (acc) => acc >= 0.9 ? 'c-good' : acc >= 0.7 ? 'c-warn' : 'c-bad';
+  const pct = (r, n) => n ? Math.round(r / n * 100) + '%' : '—';
+  function numsText(nums) {
+    if (nums.length === NUMS.length) return 'все числа';
+    return nums.map((n) => '×' + n).join(' ');
+  }
+  function modeText(s) {
+    return s.mode === 'time' ? s.limit + ' ' + plural(s.limit, MIN) : s.limit + ' ' + plural(s.limit, EX);
+  }
+
+  // ---------- storage ----------
+  const emptyStore = () => ({ v: 1, facts: {}, sessions: [], arith: [] });
+  function normalize(d) {
+    const s = emptyStore();
+    if (d && typeof d === 'object') {
+      if (d.facts && typeof d.facts === 'object') s.facts = d.facts;
+      if (Array.isArray(d.sessions)) s.sessions = d.sessions;
+      if (Array.isArray(d.arith)) s.arith = d.arith;
+    }
+    return s;
+  }
+  let store = emptyStore();
+  try { const raw = localStorage.getItem(LS_DATA); if (raw) store = normalize(JSON.parse(raw)); } catch (e) {}
+
+  let settings = { nums: NUMS.slice(), mode: 'count', count: 20, time: 2 };
+  try {
+    const s = JSON.parse(localStorage.getItem(LS_SET) || 'null');
+    if (s) {
+      if (Array.isArray(s.nums)) settings.nums = s.nums.filter((n) => NUMS.includes(n));
+      if (s.mode === 'time' || s.mode === 'count') settings.mode = s.mode;
+      if (COUNTS.includes(s.count)) settings.count = s.count;
+      if (TIMES.includes(s.time)) settings.time = s.time;
+    }
+  } catch (e) {}
+  function saveSettings() { try { localStorage.setItem(LS_SET, JSON.stringify(settings)); } catch (e) {} }
+
+  function applySession(st, session, deltas) {
+    if (session.kind === 'arith') {
+      st.arith.push(session);
+      if (st.arith.length > MAX_SESSIONS) st.arith = st.arith.slice(-MAX_SESSIONS);
+      return;
+    }
+    for (const k in deltas) {
+      const f = st.facts[k] || { r: 0, w: 0, ms: 0 };
+      st.facts[k] = { r: f.r + deltas[k].r, w: f.w + deltas[k].w, ms: f.ms + deltas[k].ms };
+    }
+    st.sessions.push(session);
+    if (st.sessions.length > MAX_SESSIONS) st.sessions = st.sessions.slice(-MAX_SESSIONS);
+  }
+
+  // Account storage (per-viewer private doc) when the viewer offers it; the browser copy is the fallback.
+  let remoteRef = null, remoteState = 'pending', unsynced = [], writing = Promise.resolve();
+  function persist() {
+    try { localStorage.setItem(LS_DATA, JSON.stringify(store)); } catch (e) {}
+    if (remoteRef) {
+      const ref = remoteRef, body = JSON.parse(JSON.stringify(store));
+      writing = writing.then(() => ref.set(body)).catch((e) => {
+        const c = e && e.code;
+        if (c === 'invalid_argument' || c === 'not_granted' || c === 'revoked' || c === 'capability_disabled') {
+          remoteRef = null; remoteState = 'local'; renderSync();
+        }
+      });
+    }
+  }
+  function renderSync() {
+    const t = remoteState === 'remote' ? 'Сохраняется в вашем аккаунте'
+      : remoteState === 'local' ? 'Сохраняется в этом браузере' : '';
+    $('syncNote').textContent = t;
+    $('arithSync').textContent = t;
+  }
+
+  // ---------- views ----------
+  const VIEWS = { menu: 'Тренажёр', mult: 'Таблица умножения', eq: 'Уравнения', arith: 'Арифметика' };
+  let view = 'menu', screen = 'setup';
+  function layout() {
+    const tr = view === 'mult' || view === 'arith', play = tr && screen === 'play';
+    $('menu').hidden = view !== 'menu';
+    $('setup').hidden = !(view === 'mult' && screen === 'setup');
+    $('arithSetup').hidden = !(view === 'arith' && screen === 'setup');
+    $('play').hidden = !play;
+    $('result').hidden = !(tr && screen === 'result');
+    $('history').hidden = !(view === 'mult' && !play);
+    $('arithHistory').hidden = !(view === 'arith' && !play);
+    $('eqPanel').hidden = view !== 'eq';
+    $('backBtn').hidden = view === 'menu' || play;
+    $('title').textContent = VIEWS[view];
+    if (view === 'menu') renderMenu();
+  }
+  function show(name) { screen = name; layout(); }
+  function go(v) {
+    if (!VIEWS[v]) v = 'menu';
+    if (game) { clearInterval(timerId); clearTimeout(advTimer); game = null; }
+    view = v; screen = 'setup';
+    layout();
+    window.scrollTo(0, 0);
+  }
+  function nav(v) {
+    try { location.hash = v; } catch (e) {}
+    if (view !== v) go(v);
+  }
+
+  // ---------- setup ----------
+  const numsEl = $('nums');
+  for (const n of NUMS) {
+    const l = document.createElement('label');
+    l.className = 'chip';
+    l.innerHTML = '<input class="vh" type="checkbox" id="num-' + n + '" value="' + n + '"><span class="cx">×</span><span class="cn">' + n + '</span>';
+    numsEl.append(l);
+  }
+  function radios(el, name, values, unit) {
+    el.innerHTML = values.map((v) =>
+      '<label><input class="vh" type="radio" name="' + name + '" id="' + name + '-' + v + '" value="' + v + '">' + v + ' ' + unit(v) + '</label>'
+    ).join('');
+  }
+  radios($('optCount'), 'cnt', COUNTS, (v) => plural(v, EX));
+  radios($('optTime'), 'tm', TIMES, () => 'мин');
+
+  function syncSetup() {
+    for (const n of NUMS) $('num-' + n).checked = settings.nums.includes(n);
+    $('mode-' + settings.mode).checked = true;
+    $('cnt-' + settings.count).checked = true;
+    $('tm-' + settings.time).checked = true;
+    for (const i of document.querySelectorAll('#setup input')) i.parentElement.classList.toggle('on', i.checked);
+    $('optCount').hidden = settings.mode !== 'count';
+    $('optTime').hidden = settings.mode !== 'time';
+    const none = !settings.nums.length;
+    $('startBtn').disabled = none;
+    const hint = $('startHint');
+    hint.classList.toggle('warn', none);
+    if (none) hint.textContent = 'Отметь хотя бы одно число';
+    else {
+      const sorted = settings.nums.slice().sort((a, b) => a - b);
+      hint.textContent = (sorted.length === NUMS.length ? 'Все числа от 2 до 9' : 'Умножение на ' + sorted.join(', ')) +
+        (settings.mode === 'count' ? ' · ' + settings.count + ' ' + plural(settings.count, EX) : ' · ' + settings.time + ' ' + plural(settings.time, MIN));
+    }
+  }
+  numsEl.addEventListener('change', (e) => {
+    const n = +e.target.value;
+    settings.nums = settings.nums.filter((x) => x !== n);
+    if (e.target.checked) settings.nums.push(n);
+    saveSettings(); syncSetup();
+  });
+  $('selAll').onclick = () => { settings.nums = NUMS.slice(); saveSettings(); syncSetup(); };
+  $('selNone').onclick = () => { settings.nums = []; saveSettings(); syncSetup(); };
+  $('setup').addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.name === 'mode') settings.mode = t.value;
+    else if (t.name === 'cnt') settings.count = +t.value;
+    else if (t.name === 'tm') settings.time = +t.value;
+    else return;
+    saveSettings(); syncSetup();
+  });
+  $('startBtn').onclick = start;
+
+  // ---------- play ----------
+  const input = $('answer'), qbox = $('qbox'), fb = $('feedback');
+  if (window.matchMedia && matchMedia('(pointer: coarse)').matches) input.setAttribute('inputmode', 'none');
+  let game = null, timerId = null, advTimer = null;
+
+  function start() {
+    const nums = settings.nums.filter((n) => NUMS.includes(n)).sort((a, b) => a - b);
+    if (!nums.length) return;
+    game = {
+      kind: 'mult', nums, mode: settings.mode, limit: settings.mode === 'count' ? settings.count : settings.time,
+      t0: performance.now(), at: Date.now(), r: 0, w: 0, log: [], q: null, qt: 0, locked: false, ended: false
+    };
+    show('play');
+    window.scrollTo({ top: 0 });
+    updateScore();
+    next();
+    clearInterval(timerId);
+    timerId = setInterval(tick, 200);
+    tick();
+  }
+  function pick() {
+    const c = [];
+    let tot = 0;
+    for (const a of game.nums) for (let b = 2; b <= 10; b++) {
+      const key = a + 'x' + b;
+      if (game.q && (game.q.key === key || game.q.key === b + 'x' + a)) continue;
+      const f = store.facts[key];
+      let w = 1;
+      if (f) w += 4 * f.w / (f.r + f.w + 1); // facts with past mistakes come up more often
+      let asked = 0;
+      for (const x of game.log) if (x.key === key) asked++;
+      w /= 1 + asked * 1.5;
+      c.push({ a, b, key, w });
+      tot += w;
+    }
+    let r = Math.random() * tot;
+    for (const x of c) { r -= x.w; if (r <= 0) return x; }
+    return c[c.length - 1];
+  }
+  function next() {
+    if (game.kind === 'arith') game.q = pickArith();
+    else {
+      const p = pick();
+      const swap = Math.random() < 0.5;
+      game.q = Object.assign({}, p, { x: swap ? p.b : p.a, y: swap ? p.a : p.b, op: '×', ans: p.a * p.b });
+    }
+    $('qx').textContent = game.q.x;
+    $('qop').textContent = game.q.op;
+    $('qy').textContent = game.q.y;
+    input.value = '';
+    input.readOnly = false;
+    fb.textContent = ''; fb.className = 'feedback';
+    qbox.classList.remove('ok', 'bad', 'pop');
+    void qbox.offsetWidth;
+    qbox.classList.add('pop');
+    game.qt = performance.now();
+    updateProgress();
+    input.focus({ preventScroll: true });
+  }
+  function updateScore() {
+    $('sGood').textContent = '✓ ' + game.r;
+    $('sBad').textContent = '✗ ' + game.w;
+  }
+  function updateProgress() {
+    if (game.mode === 'count') {
+      $('meta').textContent = 'Пример ' + Math.min(game.log.length + 1, game.limit) + ' из ' + game.limit;
+      $('bar').style.width = (game.log.length / game.limit * 100) + '%';
+    } else {
+      $('meta').textContent = 'Решено: ' + game.log.length;
+    }
+  }
+  function tick() {
+    if (!game || game.ended) return;
+    const el = performance.now() - game.t0;
+    if (game.mode === 'time') {
+      const total = game.limit * 60000;
+      $('clock').textContent = clock(total - el, true);
+      $('bar').style.width = Math.min(100, el / total * 100) + '%';
+      if (el >= total) finish();
+    } else {
+      $('clock').textContent = clock(el);
+    }
+  }
+  function submit() {
+    if (!game || game.ended || game.locked) return;
+    const v = input.value.trim();
+    if (!/^\d{1,3}$/.test(v)) { input.focus(); return; }
+    const q = game.q, given = +v, right = q.ans, ok = given === right;
+    const ms = Math.min(performance.now() - game.qt, 60000);
+    game.log.push({ key: q.key, a: q.a, b: q.b, x: q.x, y: q.y, op: q.op, ans: q.ans, given, ok, ms });
+    if (ok) game.r++; else game.w++;
+    updateScore(); updateProgress();
+    game.locked = true;
+    input.readOnly = true;
+    if (ok) {
+      qbox.classList.add('ok');
+      fb.className = 'feedback ok'; fb.textContent = 'Верно!';
+      advTimer = setTimeout(advance, 380);
+    } else {
+      qbox.classList.add('bad');
+      fb.className = 'feedback bad';
+      fb.innerHTML = 'Правильно: ' + q.x + ' ' + q.op + ' ' + q.y + ' = <b>' + right + '</b>';
+      advTimer = setTimeout(advance, 1700);
+    }
+  }
+  function advance() {
+    if (!game || game.ended) return;
+    game.locked = false;
+    if (game.mode === 'count' && game.log.length >= game.limit) { finish(); return; }
+    next();
+  }
+  $('ansForm').addEventListener('submit', (e) => { e.preventDefault(); submit(); });
+  input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, '').slice(0, 3); });
+  $('keypad').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || !game || game.locked) return;
+    const k = b.dataset.k;
+    if (k === 'ok') submit();
+    else if (k === 'del') input.value = input.value.slice(0, -1);
+    else if (input.value.length < 3) input.value += k;
+    if (k !== 'ok') input.focus({ preventScroll: true });
+  });
+  $('stopBtn').onclick = () => {
+    if (!game) return;
+    if (!game.log.length) { clearInterval(timerId); clearTimeout(advTimer); game = null; show('setup'); return; }
+    finish();
+  };
+
+  function finish() {
+    if (!game || game.ended) return;
+    game.ended = true;
+    clearInterval(timerId); clearTimeout(advTimer);
+    const g = game;
+    const el = performance.now() - g.t0;
+    const ms = g.mode === 'time' ? Math.min(el, g.limit * 60000) : el;
+    if (!g.log.length) { game = null; show('setup'); return; }
+    if (g.kind === 'arith') {
+      const aby = {};
+      for (const x of g.log) {
+        const b = aby[x.op] || (aby[x.op] = { r: 0, w: 0, ms: 0 });
+        if (x.ok) b.r++; else b.w++;
+        b.ms += Math.round(x.ms);
+      }
+      const as = {
+        kind: 'arith', id: g.at.toString(36) + Math.random().toString(36).slice(2, 6),
+        at: g.at, mode: g.mode, limit: g.limit, ops: g.ops, range: g.range, r: g.r, w: g.w, ms: Math.round(ms), by: aby
+      };
+      applySession(store, as, {});
+      if (!remoteRef && remoteState === 'pending') unsynced.push({ session: as, deltas: {} });
+      persist();
+      renderResult(as, g.log);
+      game = null;
+      show('result');
+      renderArith();
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    const by = {}, deltas = {};
+    for (const x of g.log) {
+      const d = deltas[x.key] || (deltas[x.key] = { r: 0, w: 0, ms: 0 });
+      const b = by[x.a] || (by[x.a] = { r: 0, w: 0, ms: 0 });
+      const t = Math.round(x.ms);
+      if (x.ok) { d.r++; b.r++; } else { d.w++; b.w++; }
+      d.ms += t; b.ms += t;
+    }
+    const session = {
+      id: g.at.toString(36) + Math.random().toString(36).slice(2, 6),
+      at: g.at, mode: g.mode, limit: g.limit, nums: g.nums, r: g.r, w: g.w, ms: Math.round(ms), by
+    };
+    applySession(store, session, deltas);
+    if (!remoteRef && remoteState === 'pending') unsynced.push({ session, deltas });
+    persist();
+    renderResult(session, g.log);
+    game = null;
+    show('result');
+    renderHistory();
+    window.scrollTo({ top: 0 });
+  }
+
+  // ---------- result ----------
+  function renderResult(s, log) {
+    const n = s.r + s.w, acc = s.r / n, gr = grade(acc);
+    const avg = log.reduce((t, x) => t + x.ms, 0) / n / 1000;
+    const sub = s.mode === 'time'
+      ? 'За ' + s.limit + ' ' + plural(s.limit, MIN) + ' решено ' + n + ' ' + plural(n, EX)
+      : 'Решено ' + n + ' ' + plural(n, EX) + (n < s.limit ? ' из ' + s.limit : '') + ' за ' + dur(s.ms);
+    const arith = s.kind === 'arith';
+    const keys = arith ? ['+', '−'].filter((k) => s.by[k]) : Object.keys(s.by).map(Number).sort((a, b) => a - b);
+    const rows = keys.map((k) => {
+      const b = s.by[k], m = b.r + b.w;
+      return '<tr><td>' + (arith ? OPNAME[k] : '×' + k) + '</td><td>' + b.r + ' из ' + m + '</td><td class="' + accClass(b.r / m) + '">' + pct(b.r, m) + '</td><td>' + fmt(b.ms / m / 1000) + ' с</td></tr>';
+    }).join('');
+    const wrong = log.filter((x) => !x.ok);
+    const mist = wrong.length
+      ? '<ul class="mist">' + wrong.map((x) => '<li>' + x.x + ' ' + (x.op || '×') + ' ' + x.y + ' = <s>' + x.given + '</s> ' + (x.ans != null ? x.ans : x.a * x.b) + '</li>').join('') + '</ul>'
+      : '<p class="none">Ошибок нет. Так держать!</p>';
+    $('result').innerHTML =
+      '<div class="res-top"><div class="mark" aria-label="Оценка ' + gr + ' из 10">' + gr + '</div>' +
+      '<div><h2>' + gradeText(gr) + '</h2><p>' + sub + '</p></div></div>' +
+      '<div class="stats">' +
+        '<div class="stat"><b class="c-good">' + s.r + '</b><span>верно</span></div>' +
+        '<div class="stat"><b class="' + (s.w ? 'c-bad' : '') + '">' + s.w + '</b><span>' + plural(s.w, ['ошибка', 'ошибки', 'ошибок']) + '</span></div>' +
+        '<div class="stat"><b>' + pct(s.r, n) + '</b><span>точность</span></div>' +
+        '<div class="stat"><b>' + fmt(avg) + ' с</b><span>на пример</span></div>' +
+      '</div>' +
+      '<div class="cols">' +
+        '<div><p class="label">' + (arith ? 'По действиям' : 'По числам') + '</p><table class="by"><thead><tr><th>' + (arith ? 'Действие' : 'Число') + '</th><th>Верно</th><th>%</th><th>Время</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '<div><p class="label">Ошибки</p>' + mist + '</div>' +
+      '</div>' +
+      '<div class="actions"><button type="button" class="btn" id="againBtn">Ещё раз</button><button type="button" class="btn ghost" id="setupBtn">Изменить настройки</button></div>';
+    $('againBtn').onclick = arith ? startArith : start;
+    $('setupBtn').onclick = () => { show('setup'); };
+  }
+
+  // ---------- history ----------
+  let selDigit = null;
+  function digitStats(n) {
+    let r = 0, w = 0, ms = 0;
+    for (let b = 1; b <= 10; b++) {
+      const f = store.facts[n + 'x' + b];
+      if (f) { r += f.r; w += f.w; ms += f.ms; }
+    }
+    return { r, w, ms, n: r + w };
+  }
+  function sparkline(vals) {
+    if (vals.length < 2) return '<div class="spark-empty"></div>';
+    const W = 120, H = 34, px = 3, py = 4;
+    const pts = vals.map((v, i) => [px + i * (W - 2 * px) / (vals.length - 1), py + (1 - v) * (H - 2 * py)]);
+    const line = pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+    const area = 'M' + pts[0][0].toFixed(1) + ',' + (H - py) + ' L' + line.replace(/ /g, ' L') + ' L' + pts[pts.length - 1][0].toFixed(1) + ',' + (H - py) + ' Z';
+    const last = pts[pts.length - 1];
+    return '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' +
+      '<line x1="' + px + '" x2="' + (W - px) + '" y1="' + py + '" y2="' + py + '" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 3"></line>' +
+      '<path d="' + area + '" fill="var(--pen)" fill-opacity=".12"></path>' +
+      '<polyline points="' + line + '" fill="none" stroke="var(--pen)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline>' +
+      '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="3" fill="var(--pen)"></circle></svg>';
+  }
+  function digitSessions(n) { return store.sessions.filter((s) => s.by && s.by[n]); }
+
+  function renderHistory() {
+    $('dgrid').innerHTML = NUMS.map((n) => {
+      const st = digitStats(n);
+      const series = digitSessions(n).slice(-12).map((s) => { const b = s.by[n]; return b.r / (b.r + b.w); });
+      const acc = st.n ? st.r / st.n : 0;
+      return '<button type="button" class="dcard' + (st.n ? '' : ' empty') + (selDigit === n ? ' sel' : '') + '" data-n="' + n + '" aria-expanded="' + (selDigit === n) + '">' +
+        '<span class="dc-top"><span class="dc-n"><small>×</small>' + n + '</span><span class="dc-acc ' + (st.n ? accClass(acc) : '') + '">' + pct(st.r, st.n) + '</span></span>' +
+        '<span class="dc-meta">' + (st.n ? st.n + ' ' + plural(st.n, EX) + ' · ' + fmt(st.ms / st.n / 1000) + ' с' : 'ещё не решали') + '</span>' +
+        sparkline(series) + '</button>';
+    }).join('');
+    renderDetail();
+
+    const list = store.sessions.slice(-15).reverse();
+    $('sessions').innerHTML = list.length ? list.map((s) => {
+      const n = s.r + s.w;
+      return '<li><span><span class="s-date">' + dtf.format(new Date(s.at)) + '</span><span class="s-what">' + modeText(s) + ' · ' + numsText(s.nums || []) + '</span></span>' +
+        '<span class="s-res">' + s.r + '/' + n + '<small>' + fmt((s.ms || 0) / 1000 / Math.max(n, 1)) + ' с на пример</small></span>' +
+        '<span class="mark sm">' + grade(s.r / n) + '</span></li>';
+    }).join('') : '<li><p class="empty-note">Здесь появятся результаты. Пройди первую тренировку, и для каждого числа будет видна точность, скорость и самые трудные примеры.</p></li>';
+    $('clearBtn').parentElement.hidden = !store.sessions.length;
+  }
+  function renderDetail() {
+    const box = $('detail');
+    if (selDigit == null) { box.hidden = true; box.innerHTML = ''; return; }
+    const n = selDigit;
+    const cells = [];
+    for (let b = 2; b <= 10; b++) {
+      const f = store.facts[n + 'x' + b], m = f ? f.r + f.w : 0;
+      cells.push(m
+        ? '<div class="fact" style="--p:' + Math.round(f.r / m * 100) + '%"><div class="fq">' + n + ' × ' + b + ' <span>= ' + n * b + '</span></div><div class="fs">' + f.r + ' из ' + m + ' · ' + fmt(f.ms / m / 1000) + ' с</div></div>'
+        : '<div class="fact nodata"><div class="fq">' + n + ' × ' + b + ' <span>= ' + n * b + '</span></div><div class="fs">не было</div></div>');
+    }
+    const ss = digitSessions(n).slice(-10).reverse();
+    const rows = ss.length ? ss.map((s) => {
+      const b = s.by[n], m = b.r + b.w;
+      return '<li><span><span class="s-date">' + dtf.format(new Date(s.at)) + '</span><span class="s-what">' + modeText(s) + ' · ' + numsText(s.nums || []) + '</span></span>' +
+        '<span class="s-res">' + b.r + '/' + m + '<small>' + fmt(b.ms / m / 1000) + ' с на пример</small></span>' +
+        '<span class="mark sm">' + grade(b.r / m) + '</span></li>';
+    }).join('') : '<li><p class="empty-note">С этим числом ещё не тренировались.</p></li>';
+    box.hidden = false;
+    box.innerHTML =
+      '<div class="label-row"><h3>Умножение на ' + n + '</h3><button type="button" class="linkbtn" id="closeDetail">свернуть</button></div>' +
+      '<div class="facts">' + cells.join('') + '</div>' +
+      '<p class="legend"><i></i>Цвет показывает долю верных ответов: зелёный — без ошибок, красный — часто ошибки.</p>' +
+      '<div><h3 class="sub">Тренировки с ×' + n + '</h3><ul class="slist">' + rows + '</ul></div>';
+    $('closeDetail').onclick = () => { selDigit = null; renderHistory(); };
+  }
+  $('dgrid').addEventListener('click', (e) => {
+    const c = e.target.closest('.dcard');
+    if (!c) return;
+    const n = +c.dataset.n;
+    selDigit = selDigit === n ? null : n;
+    renderHistory();
+  });
+  $('clearBtn').onclick = () => { $('confirmBox').hidden = false; $('clearBtn').hidden = true; };
+  $('clearNo').onclick = () => { $('confirmBox').hidden = true; $('clearBtn').hidden = false; };
+  $('clearYes').onclick = () => {
+    store = Object.assign(emptyStore(), { arith: store.arith }); selDigit = null; persist();
+    $('confirmBox').hidden = true; $('clearBtn').hidden = false;
+    renderHistory();
+  };
+
+  // ---------- equations ----------
+  // A sheet is fully determined by its code (5 base-36 chars of seed + 1 check char),
+  // so any code, old or new, rebuilds the same 15 equations and their answers.
+  const EQ_N = 15, EQ_COOLDOWN = 6 * 3600 * 1000, LS_EQ = 'mult-trainer-eq-v1';
+  const B36 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ', SEED_MAX = 60466176;
+  function rng(seed) {
+    let a = (seed ^ 0x5bd1e995) >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const ri = (R, lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
+  function checkChar(s) { let c = 0; for (let i = 0; i < s.length; i++) c += B36.indexOf(s[i]) * (i + 3); return B36[c % 36]; }
+  function encode(seed) {
+    let s = '';
+    for (let i = 0; i < 5; i++) { s = B36[seed % 36] + s; seed = Math.floor(seed / 36); }
+    return s + checkChar(s);
+  }
+  function decode(code) {
+    const s = String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (s.length !== 6) return null;
+    const body = s.slice(0, 5);
+    if (checkChar(body) !== s[5]) return null;
+    let seed = 0;
+    for (const ch of body) seed = seed * 36 + B36.indexOf(ch);
+    return seed;
+  }
+  function expr(R, V, kinds) {
+    const first = kinds[Math.floor(R() * kinds.length)];
+    for (const kind of [first, 'sub', 'add']) {
+      if (kind === 'mul') {
+        const f = [];
+        for (let p = 2; p <= 9; p++) { const q = V / p; if (Number.isInteger(q) && q >= 2 && q <= 9) f.push(p); }
+        if (f.length) { const p = f[Math.floor(R() * f.length)]; return p + ' · ' + V / p; }
+      } else if (kind === 'div') {
+        const qs = [];
+        for (let q = 2; q <= 9; q++) if (V * q <= 99) qs.push(q);
+        if (V >= 2 && V <= 10 && qs.length) { const q = qs[Math.floor(R() * qs.length)]; return V * q + ' : ' + q; }
+      } else if (kind === 'sub') {
+        if (V <= 98) { const q = ri(R, 2, Math.min(V < 20 ? 9 : 40, 100 - V)); return (V + q) + ' − ' + q; }
+      } else if (kind === 'add') {
+        if (V >= 4) { const p = V < 20 ? ri(R, 2, V - 2) : ri(R, Math.ceil(V * 0.4), V - 2); return p + ' + ' + (V - p); }
+      }
+    }
+    return String(V);
+  }
+  // types: 0 x+a, 1 a+x, 2 x−a, 3 a−x, 4 x·a, 5 a·x, 6 x:a, 7 a:x
+  function makeEq(R, t) {
+    let x, a, V, kinds;
+    if (t < 2) { V = ri(R, 20, 95); a = ri(R, 10, V - 8); x = V - a; kinds = ['mul', 'mul', 'sub', 'add']; }
+    else if (t === 2) { V = ri(R, 5, 60); a = ri(R, 10, 99 - V); x = V + a; kinds = ['mul', 'mul', 'div', 'sub', 'add']; }
+    else if (t === 3) { V = ri(R, 4, 60); x = ri(R, 5, 99 - V); a = V + x; kinds = ['mul', 'mul', 'div', 'sub']; }
+    else if (t < 6) { a = ri(R, 2, 9); x = ri(R, 2, 10); V = a * x; kinds = ['add', 'sub', 'sub']; }
+    else if (t === 6) { a = ri(R, 2, 9); V = ri(R, 2, 10); x = a * V; kinds = ['add', 'sub', 'mul']; }
+    else { x = ri(R, 2, 9); V = ri(R, 2, 9); a = x * V; kinds = ['add', 'sub', 'mul']; }
+    const l = ['x + ' + a, a + ' + x', 'x − ' + a, a + ' − x', 'x · ' + a, a + ' · x', 'x : ' + a, a + ' : x'][t];
+    return { l, r: expr(R, V, kinds), x };
+  }
+  function makeSheet(seed) {
+    const R = rng(seed), types = [];
+    for (let k = 0; k < 2; k++) for (let t = 0; t < 8; t++) types.push(t);
+    for (let i = types.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [types[i], types[j]] = [types[j], types[i]]; }
+    const out = [], seen = new Set();
+    for (const t of types.slice(0, EQ_N)) {
+      let q;
+      for (let k = 0; k < 30; k++) { q = makeEq(R, t); if (!seen.has(q.l + '=' + q.r)) break; }
+      seen.add(q.l + '=' + q.r);
+      out.push(q);
+    }
+    return out;
+  }
+  const eqText = (q) => (q.l + ' = ' + q.r).replace('x', '<span class="xv">x</span>');
+
+  let eqState = { code: null, at: 0 }, eqAns = {}, eqMarks = null, eqRef = null, eqWriting = Promise.resolve();
+  try {
+    const s = JSON.parse(localStorage.getItem(LS_EQ) || 'null');
+    if (s && typeof s === 'object') {
+      if (decode(s.code) != null && +s.at) eqState = { code: encode(decode(s.code)), at: +s.at };
+      if (s.ans && typeof s.ans === 'object' && s.ans[eqState.code]) eqAns = { [eqState.code]: s.ans[eqState.code] };
+    }
+  } catch (e) {}
+  function saveEqLocal() {
+    try {
+      const ans = eqState.code && eqAns[eqState.code] ? { [eqState.code]: eqAns[eqState.code] } : {};
+      localStorage.setItem(LS_EQ, JSON.stringify({ code: eqState.code, at: eqState.at, ans }));
+    } catch (e) {}
+  }
+  function persistEq() {
+    saveEqLocal();
+    if (eqRef && eqState.code) {
+      const ref = eqRef, body = { code: eqState.code, at: eqState.at };
+      eqWriting = eqWriting.then(() => ref.set(body)).catch(() => {});
+    }
+  }
+  const tf = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  function eqLeft() { return eqState.at ? eqState.at + EQ_COOLDOWN - Date.now() : 0; }
+  function eqWaitText(left) {
+    const m = Math.ceil(left / 60000), h = Math.floor(m / 60), mm = m % 60;
+    return (h ? h + ' ч' : '') + (h && mm ? ' ' : '') + (mm ? mm + ' мин' : '');
+  }
+  function renderWait() {
+    const left = eqLeft();
+    const w = $('eqWait');
+    $('eqGen').disabled = left > 0;
+    if (left > 0) {
+      w.textContent = 'Следующий лист через ' + eqWaitText(left) + ' (' + tf.format(new Date(eqState.at + EQ_COOLDOWN)) + ')';
+    } else {
+      w.textContent = eqState.code ? 'Можно создать новый лист.' : 'Пока ни одного листа.';
+    }
+    if (view === 'menu') renderMenu();
+  }
+  function renderSheet() {
+    $('eqSheet').hidden = !eqState.code;
+    if (!eqState.code) return;
+    const sheet = makeSheet(decode(eqState.code)), ans = eqAns[eqState.code] || {};
+    $('eqTitle').textContent = 'Лист от ' + tf.format(new Date(eqState.at));
+    $('eqList').innerHTML = sheet.map((q, i) => {
+      const v = /^\d{1,3}$/.test(ans[i] || '') ? ans[i] : '';
+      const bad = eqMarks && eqMarks.wrong.has(i);
+      return '<li class="eq' + (bad ? ' bad' : '') + '" id="eqli-' + i + '"><span class="eq-n">' + (i + 1) + '.</span><span class="eq-t">' + eqText(q) + '</span>' +
+        '<label class="eq-a">x =<input id="eqa-' + i + '" data-i="' + i + '" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="' + v + '"' +
+        ' aria-label="Ответ к уравнению ' + (i + 1) + (bad ? ', ошибка' : '') + '"></label></li>';
+    }).join('');
+    renderSum();
+  }
+  function renderSum() {
+    const el = $('eqSum');
+    el.hidden = !eqMarks;
+    if (!eqMarks) return;
+    const w = eqMarks.wrong.size, em = eqMarks.empty;
+    el.className = 'eq-sum ' + (w ? 'c-bad' : em ? '' : 'c-good');
+    el.textContent = !w && !em ? 'Всё верно!'
+      : (w ? 'Ошибок: ' + w + (eqMarks.fixed ? ' (исправлено: ' + eqMarks.fixed + ')' : '') : 'Ошибок нет') + (em ? ' · без ответа: ' + em : '');
+  }
+  function renderEq() { renderWait(); renderSheet(); }
+
+  $('eqGen').onclick = () => {
+    if (eqState.at && Date.now() < eqState.at + EQ_COOLDOWN) { renderWait(); return; }
+    $('eqMsg').hidden = true;
+    newSheet();
+  };
+  $('eqList').addEventListener('input', (e) => {
+    const t = e.target;
+    if (!t.dataset || t.dataset.i == null || !eqState.code) return;
+    t.value = t.value.replace(/\D/g, '').slice(0, 3);
+    const a = eqAns[eqState.code] || (eqAns[eqState.code] = {});
+    a[t.dataset.i] = t.value;
+    saveEqLocal();
+    const i = +t.dataset.i;
+    if (eqMarks && eqMarks.wrong.has(i)) {
+      eqMarks.wrong.delete(i); eqMarks.fixed = (eqMarks.fixed || 0) + 1;
+      $('eqli-' + i).classList.remove('bad');
+      renderSum();
+    }
+  });
+  const KEY_H = 2242540890;
+  function h32(s) { let x = 0x811c9dc5; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x; }
+  function codeOk() {
+    const msg = $('eqMsg'), inp = $('eqCodeIn');
+    msg.hidden = false;
+    if (h32('mt:' + inp.value.replace(/\s/g, '')) !== KEY_H) {
+      msg.classList.add('warn'); msg.textContent = 'Код не подошёл.';
+      inp.focus();
+      return false;
+    }
+    inp.value = '';
+    msg.classList.remove('warn');
+    return true;
+  }
+  function newSheet() {
+    eqState = { code: encode(Math.floor(Math.random() * SEED_MAX)), at: Date.now() };
+    eqAns = {}; eqMarks = null;
+    persistEq();
+    renderEq();
+  }
+  $('eqCheck').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!codeOk()) return;
+    const msg = $('eqMsg');
+    if (!eqState.code) { msg.textContent = 'Сначала создай лист.'; return; }
+    const sheet = makeSheet(decode(eqState.code)), ans = eqAns[eqState.code] || {};
+    const wrong = new Set();
+    let empty = 0;
+    sheet.forEach((q, i) => {
+      const v = ans[i] || '';
+      if (!/^\d{1,3}$/.test(v)) empty++;
+      else if (+v !== q.x) wrong.add(i);
+    });
+    eqMarks = { wrong, empty, fixed: 0 };
+    msg.textContent = wrong.size ? 'Ошибки выделены красным. Исправь и проверь ещё раз.' : 'Проверено.';
+    renderSheet();
+    $('eqSheet').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
+  $('eqNewBtn').onclick = () => {
+    if (!codeOk()) return;
+    newSheet();
+    $('eqMsg').textContent = 'Новый лист создан.';
+    $('eqSheet').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
+
+  // ---------- arithmetic ----------
+  const OPNAME = { '+': 'Сложение', '−': 'Вычитание' };
+  const AOPS = [['add', 'Сложение'], ['sub', 'Вычитание'], ['both', 'Оба']];
+  const ARANGES = [10, 20, 100];
+  const TR = ['тренировка', 'тренировки', 'тренировок'];
+  const LS_AR = 'mult-trainer-arith-v1';
+  const aset = { ops: 'both', range: 20, mode: 'count', count: 20, time: 2 };
+  try {
+    const s = JSON.parse(localStorage.getItem(LS_AR) || 'null');
+    if (s) {
+      if (AOPS.some((o) => o[0] === s.ops)) aset.ops = s.ops;
+      if (ARANGES.includes(s.range)) aset.range = s.range;
+      if (s.mode === 'time' || s.mode === 'count') aset.mode = s.mode;
+      if (COUNTS.includes(s.count)) aset.count = s.count;
+      if (TIMES.includes(s.time)) aset.time = s.time;
+    }
+  } catch (e) {}
+  function saveArith() { try { localStorage.setItem(LS_AR, JSON.stringify(aset)); } catch (e) {} }
+  $('optOp').innerHTML = AOPS.map((o) =>
+    '<label><input class="vh" type="radio" name="aop" id="aop-' + o[0] + '" value="' + o[0] + '">' + o[1] + '</label>').join('');
+  $('optRange').innerHTML = ARANGES.map((v) =>
+    '<label><input class="vh" type="radio" name="arng" id="arng-' + v + '" value="' + v + '">до ' + v + '</label>').join('');
+  radios($('aoptCount'), 'acnt', COUNTS, (v) => plural(v, EX));
+  radios($('aoptTime'), 'atm', TIMES, () => 'мин');
+  const opsText = (o) => o === 'add' ? 'Сложение' : o === 'sub' ? 'Вычитание' : 'Сложение и вычитание';
+  function syncArith() {
+    $('aop-' + aset.ops).checked = true;
+    $('arng-' + aset.range).checked = true;
+    $('amode-' + aset.mode).checked = true;
+    $('acnt-' + aset.count).checked = true;
+    $('atm-' + aset.time).checked = true;
+    for (const i of document.querySelectorAll('#arithSetup input')) i.parentElement.classList.toggle('on', i.checked);
+    $('aoptCount').hidden = aset.mode !== 'count';
+    $('aoptTime').hidden = aset.mode !== 'time';
+    $('arithHint').textContent = opsText(aset.ops) + ' до ' + aset.range + ' · ' +
+      (aset.mode === 'count' ? aset.count + ' ' + plural(aset.count, EX) : aset.time + ' ' + plural(aset.time, MIN));
+  }
+  $('arithSetup').addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.name === 'aop') aset.ops = t.value;
+    else if (t.name === 'arng') aset.range = +t.value;
+    else if (t.name === 'amode') aset.mode = t.value;
+    else if (t.name === 'acnt') aset.count = +t.value;
+    else if (t.name === 'atm') aset.time = +t.value;
+    else return;
+    saveArith(); syncArith();
+  });
+  function startArith() {
+    game = {
+      kind: 'arith', ops: aset.ops, range: aset.range, mode: aset.mode, limit: aset.mode === 'count' ? aset.count : aset.time,
+      t0: performance.now(), at: Date.now(), r: 0, w: 0, log: [], q: null, qt: 0, locked: false, ended: false
+    };
+    show('play');
+    window.scrollTo({ top: 0 });
+    updateScore();
+    next();
+    clearInterval(timerId);
+    timerId = setInterval(tick, 200);
+    tick();
+  }
+  $('arithStart').onclick = startArith;
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  function pickArith() {
+    const N = game.range, lo = N > 20 ? 10 : 2, prev = game.q;
+    let q;
+    for (let k = 0; k < 20; k++) {
+      const op = game.ops === 'add' ? '+' : game.ops === 'sub' ? '−' : (Math.random() < 0.5 ? '+' : '−');
+      let x, y, ans;
+      if (op === '+') { ans = rnd(2 * lo, N); x = rnd(lo, ans - lo); y = ans - x; }
+      else { x = rnd(lo + 1, N); y = rnd(lo, x - 1); ans = x - y; }
+      q = { key: x + op + y, x, y, op, ans };
+      if (!prev || prev.key !== q.key) break;
+    }
+    return q;
+  }
+  function renderArith() {
+    const list = store.arith;
+    $('arithCards').innerHTML = ['+', '−'].map((op) => {
+      let r = 0, w = 0, ms = 0;
+      const series = [];
+      for (const s of list) {
+        const b = s.by && s.by[op];
+        if (b) { r += b.r; w += b.w; ms += b.ms; series.push(b.r / (b.r + b.w)); }
+      }
+      const n = r + w;
+      return '<div class="dcard' + (n ? '' : ' empty') + '"><span class="dc-top"><span class="dc-n">' + OPNAME[op] + '</span><span class="dc-acc ' + (n ? accClass(r / n) : '') + '">' + pct(r, n) + '</span></span>' +
+        '<span class="dc-meta">' + (n ? n + ' ' + plural(n, EX) + ' · ' + fmt(ms / n / 1000) + ' с' : 'ещё не решали') + '</span>' + sparkline(series.slice(-12)) + '</div>';
+    }).join('');
+    const last = list.slice(-15).reverse();
+    $('arithList').innerHTML = last.length ? last.map((s) => {
+      const n = s.r + s.w;
+      return '<li><span><span class="s-date">' + dtf.format(new Date(s.at)) + '</span><span class="s-what">' + opsText(s.ops) + ' до ' + s.range + ' · ' + modeText(s) + '</span></span>' +
+        '<span class="s-res">' + s.r + '/' + n + '<small>' + fmt((s.ms || 0) / 1000 / Math.max(n, 1)) + ' с на пример</small></span>' +
+        '<span class="mark sm">' + grade(s.r / n) + '</span></li>';
+    }).join('') : '<li><p class="empty-note">Здесь появятся результаты. Пройди первую тренировку на сложение или вычитание.</p></li>';
+    if (view === 'menu') renderMenu();
+  }
+
+  // ---------- main menu ----------
+  function renderMenu() {
+    let r = 0, n = 0;
+    for (const k in store.facts) { const f = store.facts[k]; r += f.r; n += f.r + f.w; }
+    const ms = store.sessions.length;
+    $('stMult').textContent = ms ? 'Точность ' + pct(r, n) + ' · ' + ms + ' ' + plural(ms, TR) : 'Ещё не начинали';
+    const left = eqLeft();
+    $('stEq').textContent = left > 0 ? 'Новый лист через ' + eqWaitText(left) : eqState.code ? 'Можно создать новый лист' : 'Создай первый лист';
+    const a = store.arith[store.arith.length - 1];
+    $('stArith').textContent = a ? 'Последняя: ' + a.r + ' из ' + (a.r + a.w) : 'Ещё не начинали';
+  }
+  $('menu').addEventListener('click', (e) => {
+    const t = e.target.closest('[data-go]');
+    if (t) nav(t.dataset.go);
+  });
+  $('backBtn').onclick = () => nav('menu');
+  addEventListener('hashchange', () => {
+    const v = location.hash.slice(1) || 'menu';
+    if (v !== view) go(v);
+  });
+
+  setInterval(renderWait, 30000);
+  renderEq();
+
+  syncSetup();
+  syncArith();
+  renderHistory();
+  renderArith();
+  go(location.hash.slice(1));
+  remoteState = 'local'; renderSync();
+})();
+</script>
+
+</body></html>
